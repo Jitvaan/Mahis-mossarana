@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahi's Mossarana</title>
+    <meta name="description"
+        content="Mahi's Mossarana — A retro food-picking game. Pick the red flags from the curd rice bowl!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Scanline overlay -->
+    <div class="scanlines"></div>
+
+    <!-- ==================== SCREEN 1: HOME ==================== -->
+    <div id="screen-home" class="screen active">
+        <div class="home-container">
+            <div class="title-glow">
+                <h1 class="game-title">Mahi's<br>Mossarana</h1>
+            </div>
+            <p class="subtitle">🍚 A Curd Rice Adventure 🍚</p>
+            <button id="btn-start" class="retro-btn pulse">START NOW</button>
+            <p class="footer-credit">made by Jizzle 💦</p>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: MODE SELECT ==================== -->
+    <div id="screen-mode" class="screen">
+        <div class="mode-container">
+            <h2 class="mode-title">Choose Your Fate</h2>
+            <div class="mode-cards">
+                <button id="btn-easy" class="mode-card easy-card">
+                    <span class="mode-emoji">😌</span>
+                    <span class="mode-label">Easy Mode</span>
+                    <span class="mode-desc">10 picks needed<br><small>(one is hidden 👀)</small></span>
+                </button>
+                <button id="btn-hard" class="mode-card hard-card">
+                    <span class="mode-emoji">🔥</span>
+                    <span class="mode-label">Hard Mode</span>
+                    <span class="mode-desc">9 picks, pure skill<br><small>no mercy</small></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: PRE-GAME ==================== -->
+    <div id="screen-pregame" class="screen">
+        <div class="pregame-bg"></div>
+        <div class="pregame-overlay">
+            <p class="pregame-text">🚩 Pick all the red flags 🚩</p>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 4: GAME ==================== -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <h1 class="game-header-title">
+                <span id="mahi-click" class="mahi-text">Mahi</span><span id="mahi-apostrophe">'s Mossarana 🍚</span>
+            </h1>
+            <p class="game-objective">🚩 Pick all the red flags 🚩</p>
+        </div>
+
+        <div class="game-hud">
+            <div class="hud-item">
+                <span class="hud-label">TIME</span>
+                <span id="timer" class="hud-value timer-value">20</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">LEFT</span>
+                <span id="score" class="hud-value">9</span>
+            </div>
+        </div>
+
+        <!-- Nice Catch overlay for easter egg -->
+        <div id="nice-catch" class="nice-catch-overlay">
+            <span>✨ Nice Catch! ✨</span>
+        </div>
+
+        <div class="bowl-area">
+            <div id="bowl-container" class="bowl-container">
+                <!-- Animated SVG Curd Rice Bowl -->
+                <svg class="bowl-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"
+                    preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="bowlGrad" cx="50%" cy="40%" r="55%">
+                            <stop offset="0%" stop-color="#d4a86a" />
+                            <stop offset="50%" stop-color="#b8904a" />
+                            <stop offset="100%" stop-color="#8B7355" />
+                        </radialGradient>
+                        <!-- Curd rice: slightly off-white yogurt look -->
+                        <radialGradient id="curdGrad" cx="45%" cy="42%" r="50%">
+                            <stop offset="0%" stop-color="#fefdf8" />
+                            <stop offset="25%" stop-color="#faf7ee" />
+                            <stop offset="55%" stop-color="#f3ede0" />
+                            <stop offset="80%" stop-color="#ebe3d0" />
+                            <stop offset="100%" stop-color="#e0d5be" />
+                        </radialGradient>
+                        <!-- Yogurt sheen highlight -->
+                        <radialGradient id="yogurtSheen" cx="38%" cy="35%" r="30%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5" />
+                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                        </radialGradient>
+                        <!-- Grain texture filter -->
+                        <filter id="riceGrain">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.08 0.06" numOctaves="4" seed="5"
+                                result="noise" />
+                            <feColorMatrix in="noise" type="saturate" values="0" result="bwNoise" />
+                            <feBlend in="SourceGraphic" in2="bwNoise" mode="soft-light" result="blended" />
+                        </filter>
+                        <!-- Tempering oil spots -->
+                        <radialGradient id="oilSpot" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#e8d070" stop-opacity="0.4" />
+                            <stop offset="100%" stop-color="#e8d070" stop-opacity="0" />
+                        </radialGradient>
+                        <!-- Clip to rice area only -->
+                        <clipPath id="riceClip">
+                            <circle cx="200" cy="200" r="172" />
+                        </clipPath>
+                    </defs>
+                    <!-- Bowl outer shadow -->
+                    <ellipse cx="200" cy="210" rx="190" ry="185" fill="rgba(0,0,0,0.2)" />
+                    <!-- Bowl outer rim -->
+                    <circle cx="200" cy="200" r="195" fill="url(#bowlGrad)" stroke="#6B5335" stroke-width="2.5" />
+                    <!-- Bowl inner rim lip -->
+                    <circle cx="200" cy="200" r="182" fill="#c4a878" stroke="#b89860" stroke-width="1.5" />
+                    <!-- Curd rice base with grain filter (clipped to rice area) -->
+                    <circle cx="200" cy="200" r="172" fill="url(#curdGrad)" filter="url(#riceGrain)"
+                        clip-path="url(#riceClip)" />
+                    <!-- Yogurt sheen / wet look -->
+                    <circle cx="200" cy="200" r="172" fill="url(#yogurtSheen)" />
+                    <!-- Individual rice grain shapes (elongated, visible) -->
+                    <g opacity="0.22">
+                        <ellipse cx="145" cy="155" rx="8" ry="2.5" fill="#fff" transform="rotate(-25 145 155)" />
+                        <ellipse cx="170" cy="140" rx="7" ry="2" fill="#fefefe" transform="rotate(10 170 140)" />
+                        <ellipse cx="210" cy="150" rx="9" ry="2.5" fill="#fff" transform="rotate(-15 210 150)" />
+                        <ellipse cx="260" cy="165" rx="7" ry="2" fill="#fefefe" transform="rotate(20 260 165)" />
+                        <ellipse cx="280" cy="195" rx="8" ry="2.5" fill="#fff" transform="rotate(-5 280 195)" />
+                        <ellipse cx="150" cy="200" rx="9" ry="2.5" fill="#fefefe" transform="rotate(30 150 200)" />
+                        <ellipse cx="190" cy="185" rx="7" ry="2" fill="#fff" transform="rotate(-20 190 185)" />
+                        <ellipse cx="230" cy="210" rx="8" ry="2.5" fill="#fefefe" transform="rotate(15 230 210)" />
+                        <ellipse cx="165" cy="240" rx="7" ry="2" fill="#fff" transform="rotate(-10 165 240)" />
+                        <ellipse cx="210" cy="260" rx="9" ry="2.5" fill="#fefefe" transform="rotate(25 210 260)" />
+                        <ellipse cx="255" cy="245" rx="7" ry="2" fill="#fff" transform="rotate(-30 255 245)" />
+                        <ellipse cx="140" cy="280" rx="8" ry="2.5" fill="#fefefe" transform="rotate(5 140 280)" />
+                        <ellipse cx="200" cy="300" rx="7" ry="2" fill="#fff" transform="rotate(-15 200 300)" />
+                        <ellipse cx="270" cy="270" rx="8" ry="2.5" fill="#fefefe" transform="rotate(18 270 270)" />
+                        <ellipse cx="300" cy="230" rx="7" ry="2" fill="#fff" transform="rotate(-8 300 230)" />
+                        <ellipse cx="120" cy="210" rx="8" ry="2.5" fill="#fefefe" transform="rotate(12 120 210)" />
+                    </g>
+                    <!-- Animated shimmer (yogurt surface sheen) -->
+                    <g opacity="0.12">
+                        <ellipse cx="160" cy="170" rx="25" ry="6" fill="#fff" transform="rotate(-18 160 170)">
+                            <animate attributeName="opacity" values="0.08;0.2;0.08" dur="3s" repeatCount="indefinite" />
+                        </ellipse>
+                        <ellipse cx="250" cy="190" rx="22" ry="5" fill="#fff" transform="rotate(12 250 190)">
+                            <animate attributeName="opacity" values="0.1;0.22;0.1" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </ellipse>
+                        <ellipse cx="190" cy="260" rx="28" ry="6" fill="#fff" transform="rotate(-8 190 260)">
+                            <animate attributeName="opacity" values="0.06;0.16;0.06" dur="4s"
+                                repeatCount="indefinite" />
+                        </ellipse>
+                    </g>
+                    <!-- Tempering oil spots (yellow-ish, from tadka) -->
+                    <g>
+                        <circle cx="175" cy="180" r="12" fill="url(#oilSpot)" />
+                        <circle cx="250" cy="230" r="10" fill="url(#oilSpot)" />
+                        <circle cx="200" cy="290" r="8" fill="url(#oilSpot)" />
+                        <circle cx="300" cy="200" r="6" fill="url(#oilSpot)" />
+                        <circle cx="140" cy="260" r="9" fill="url(#oilSpot)" />
+                    </g>
+                    <!-- Mustard seeds (dark brown dots) -->
+                    <g opacity="0.5">
+                        <circle cx="155" cy="185" r="2.5" fill="#5C3A0E" />
+                        <circle cx="240" cy="155" r="2" fill="#6B4415" />
+                        <circle cx="275" cy="220" r="2.5" fill="#5C3A0E" />
+                        <circle cx="148" cy="252" r="2" fill="#6B4415" />
+                        <circle cx="222" cy="298" r="2" fill="#5C3A0E" />
+                        <circle cx="298" cy="265" r="2.5" fill="#6B4415" />
+                        <circle cx="185" cy="145" r="2" fill="#5C3A0E" />
+                        <circle cx="310" cy="210" r="1.8" fill="#6B4415" />
+                        <circle cx="130" cy="230" r="2" fill="#5C3A0E" />
+                        <circle cx="265" cy="290" r="2" fill="#6B4415" />
+                    </g>
+                    <!-- Urad dal bits (tiny pale yellow) -->
+                    <g opacity="0.35">
+                        <ellipse cx="180" cy="165" rx="3" ry="1.5" fill="#e8d5a0" transform="rotate(20 180 165)" />
+                        <ellipse cx="250" cy="200" rx="2.5" ry="1.5" fill="#e8d5a0" transform="rotate(-15 250 200)" />
+                        <ellipse cx="160" cy="270" rx="3" ry="1.5" fill="#e8d5a0" transform="rotate(30 160 270)" />
+                        <ellipse cx="290" cy="250" rx="2.5" ry="1.5" fill="#e8d5a0" transform="rotate(-10 290 250)" />
+                    </g>
+                    <!-- Bowl inner shadow ring -->
+                    <circle cx="200" cy="200" r="172" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="6">
+                        <animate attributeName="stroke-opacity" values="0.05;0.1;0.05" dur="5s"
+                            repeatCount="indefinite" />
+                    </circle>
+                </svg>
+
+                <!-- Fork animation element -->
+                <div id="fork-anim" class="fork-animation">🍴</div>
+
+                <!-- Food items (positioned via CSS) -->
+                <!-- 3 Grapes (good) -->
+                <div class="food-item grape" id="grape-1" data-type="good" style="top:22%;left:25%;">
+                    <svg viewBox="0 0 40 42" width="34" height="36">
+                        <circle cx="20" cy="14" r="8" fill="#6B2D7B" />
+                        <circle cx="20" cy="14" r="5" fill="#8B4A9B" opacity="0.4" />
+                        <circle cx="18" cy="11" r="2" fill="#c090d0" opacity="0.5" />
+                        <circle cx="13" cy="24" r="8" fill="#7B3A8B" />
+                        <circle cx="11" cy="21" r="2" fill="#c090d0" opacity="0.4" />
+                        <circle cx="27" cy="24" r="8" fill="#5B1D6B" />
+                        <circle cx="25" cy="21" r="2" fill="#a070b0" opacity="0.4" />
+                        <circle cx="20" cy="33" r="7" fill="#8B4A9B" />
+                        <circle cx="18" cy="30" r="2" fill="#c090d0" opacity="0.35" />
+                        <rect x="18" y="2" width="4" height="8" rx="2" fill="#4A7C3F" />
+                    </svg>
+                </div>
+                <div class="food-item grape" id="grape-2" data-type="good" style="top:58%;left:68%;">
+                    <svg viewBox="0 0 40 42" width="34" height="36">
+                        <circle cx="20" cy="14" r="8" fill="#7B3A8B" />
+                        <circle cx="18" cy="11" r="2" fill="#c090d0" opacity="0.5" />
+                        <circle cx="13" cy="24" r="8" fill="#6B2D7B" />
+                        <circle cx="11" cy="21" r="2" fill="#a070b0" opacity="0.4" />
+                        <circle cx="27" cy="24" r="8" fill="#8B4A9B" />
+                        <circle cx="25" cy="21" r="2" fill="#c090d0" opacity="0.4" />
+                        <circle cx="20" cy="33" r="7" fill="#5B1D6B" />
+                        <circle cx="18" cy="30" r="2" fill="#a070b0" opacity="0.35" />
+                        <rect x="18" y="2" width="4" height="8" rx="2" fill="#4A7C3F" />
+                    </svg>
+                </div>
+                <div class="food-item grape" id="grape-3" data-type="good" style="top:40%;left:15%;">
+                    <svg viewBox="0 0 40 42" width="34" height="36">
+                        <circle cx="20" cy="14" r="8" fill="#5B1D6B" />
+                        <circle cx="18" cy="11" r="2" fill="#a070b0" opacity="0.5" />
+                        <circle cx="13" cy="24" r="8" fill="#8B4A9B" />
+                        <circle cx="11" cy="21" r="2" fill="#c090d0" opacity="0.4" />
+                        <circle cx="27" cy="24" r="8" fill="#7B3A8B" />
+                        <circle cx="25" cy="21" r="2" fill="#c090d0" opacity="0.4" />
+                        <circle cx="20" cy="33" r="7" fill="#6B2D7B" />
+                        <circle cx="18" cy="30" r="2" fill="#a070b0" opacity="0.35" />
+                        <rect x="18" y="2" width="4" height="8" rx="2" fill="#4A7C3F" />
+                    </svg>
+                </div>
+
+                <!-- 3 Cashews (good) -->
+                <div class="food-item cashew" id="cashew-1" data-type="good" style="top:30%;left:55%;">
+                    <svg viewBox="0 0 46 30" width="42" height="28">
+                        <path d="M8 22 C4 16, 6 6, 16 4 C26 2, 34 8, 38 14 C40 18, 36 24, 28 24 C22 24, 16 22, 8 22Z"
+                            fill="#E8C56D" stroke="#B89840" stroke-width="1.5" />
+                        <path d="M12 18 C10 14, 12 8, 18 6 C24 4, 30 8, 34 14" fill="none" stroke="#F5DC90"
+                            stroke-width="2" opacity="0.5" />
+                        <path d="M10 20 C8 16, 8 10, 14 6" fill="none" stroke="#C9A84C" stroke-width="1"
+                            opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="food-item cashew" id="cashew-2" data-type="good" style="top:65%;left:35%;">
+                    <svg viewBox="0 0 46 30" width="42" height="28">
+                        <path d="M8 22 C4 16, 6 6, 16 4 C26 2, 34 8, 38 14 C40 18, 36 24, 28 24 C22 24, 16 22, 8 22Z"
+                            fill="#D4B45C" stroke="#A08030" stroke-width="1.5" />
+                        <path d="M12 18 C10 14, 12 8, 18 6 C24 4, 30 8, 34 14" fill="none" stroke="#F0D880"
+                            stroke-width="2" opacity="0.5" />
+                        <path d="M10 20 C8 16, 8 10, 14 6" fill="none" stroke="#B89840" stroke-width="1"
+                            opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="food-item cashew" id="cashew-3" data-type="good" style="top:48%;left:45%;">
+                    <svg viewBox="0 0 46 30" width="42" height="28">
+                        <path d="M8 22 C4 16, 6 6, 16 4 C26 2, 34 8, 38 14 C40 18, 36 24, 28 24 C22 24, 16 22, 8 22Z"
+                            fill="#E8C56D" stroke="#B89840" stroke-width="1.5" />
+                        <path d="M12 18 C10 14, 12 8, 18 6 C24 4, 30 8, 34 14" fill="none" stroke="#F5DC90"
+                            stroke-width="2" opacity="0.5" />
+                        <path d="M10 20 C8 16, 8 10, 14 6" fill="none" stroke="#C9A84C" stroke-width="1"
+                            opacity="0.4" />
+                    </svg>
+                </div>
+
+                <!-- 3 Pomegranate seeds (good) -->
+                <div class="food-item pomegranate" id="pom-1" data-type="good" style="top:35%;left:72%;">
+                    <svg viewBox="0 0 22 22" width="20" height="20">
+                        <circle cx="11" cy="11" r="9" fill="#C41E3A" />
+                        <circle cx="11" cy="11" r="6" fill="#D83050" opacity="0.5" />
+                        <circle cx="9" cy="8" r="2.5" fill="#E8607E" opacity="0.6" />
+                        <circle cx="13" cy="14" r="1.5" fill="#A01028" opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="food-item pomegranate" id="pom-2" data-type="good" style="top:55%;left:20%;">
+                    <svg viewBox="0 0 22 22" width="20" height="20">
+                        <circle cx="11" cy="11" r="9" fill="#D42A4A" />
+                        <circle cx="11" cy="11" r="6" fill="#E04060" opacity="0.5" />
+                        <circle cx="9" cy="8" r="2.5" fill="#F0718E" opacity="0.6" />
+                        <circle cx="13" cy="14" r="1.5" fill="#B01838" opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="food-item pomegranate" id="pom-3" data-type="good" style="top:72%;left:55%;">
+                    <svg viewBox="0 0 22 22" width="20" height="20">
+                        <circle cx="11" cy="11" r="9" fill="#B8162E" />
+                        <circle cx="11" cy="11" r="6" fill="#D02848" opacity="0.5" />
+                        <circle cx="9" cy="8" r="2.5" fill="#E0506E" opacity="0.6" />
+                        <circle cx="13" cy="14" r="1.5" fill="#900E20" opacity="0.4" />
+                    </svg>
+                </div>
+
+                <!-- 1 Curry leaf (bad) -->
+                <div class="food-item curry-leaf" id="curry-1" data-type="bad" style="top:45%;left:30%;">
+                    <svg viewBox="0 0 26 42" width="22" height="36">
+                        <ellipse cx="13" cy="23" rx="9" ry="17" fill="#3A7D2C" stroke="#2D6022" stroke-width="1" />
+                        <ellipse cx="11" cy="18" rx="4" ry="8" fill="#4A9D3C" opacity="0.35" />
+                        <line x1="13" y1="6" x2="13" y2="40" stroke="#2D6022" stroke-width="1.5" />
+                        <line x1="13" y1="15" x2="8" y2="12" stroke="#2D6022" stroke-width="0.8" opacity="0.5" />
+                        <line x1="13" y1="22" x2="18" y2="19" stroke="#2D6022" stroke-width="0.8" opacity="0.5" />
+                    </svg>
+                </div>
+
+                <!-- 3 Slit green chilies (bad) -->
+                <div class="food-item chili" id="chili-1" data-type="bad" style="top:25%;left:42%;">
+                    <svg viewBox="0 0 52 18" width="46" height="16">
+                        <path d="M6 9 C10 2, 30 2, 44 9 C30 16, 10 16, 6 9Z" fill="#4CAF50" stroke="#2E7D32"
+                            stroke-width="1" />
+                        <path d="M8 9 C12 5, 28 5, 40 9" fill="none" stroke="#66CC6A" stroke-width="1.5"
+                            opacity="0.45" />
+                        <path d="M22 5 L22 13" stroke="#2E7D32" stroke-width="0.8" opacity="0.3" />
+                        <path d="M44 9 L49 7" stroke="#388E3C" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="food-item chili" id="chili-2" data-type="bad" style="top:60%;left:52%;">
+                    <svg viewBox="0 0 52 18" width="46" height="16">
+                        <path d="M6 9 C10 2, 30 2, 44 9 C30 16, 10 16, 6 9Z" fill="#43A047" stroke="#1B5E20"
+                            stroke-width="1" />
+                        <path d="M8 9 C12 5, 28 5, 40 9" fill="none" stroke="#5CBB60" stroke-width="1.5"
+                            opacity="0.45" />
+                        <path d="M26 5 L26 13" stroke="#1B5E20" stroke-width="0.8" opacity="0.3" />
+                        <path d="M44 9 L49 7" stroke="#2E7D32" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="food-item chili" id="chili-3" data-type="bad" style="top:75%;left:30%;">
+                    <svg viewBox="0 0 52 18" width="46" height="16">
+                        <path d="M6 9 C10 2, 30 2, 44 9 C30 16, 10 16, 6 9Z" fill="#66BB6A" stroke="#388E3C"
+                            stroke-width="1" />
+                        <path d="M8 9 C12 5, 28 5, 40 9" fill="none" stroke="#80D084" stroke-width="1.5"
+                            opacity="0.45" />
+                        <path d="M20 5 L20 13" stroke="#388E3C" stroke-width="0.8" opacity="0.3" />
+                        <path d="M44 9 L49 7" stroke="#43A047" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <!-- 2 Coriander leaves (bad — not to be clicked) -->
+                <div class="food-item coriander" id="coriander-1" data-type="bad" style="top:18%;left:60%;">
+                    <svg viewBox="0 0 32 30" width="28" height="26">
+                        <path d="M16 28 L16 14" stroke="#2E7D32" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M16 14 L10 8 Q6 4, 10 3 Q14 2, 16 6" fill="#45a340" stroke="#2E7D32"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L22 8 Q26 4, 22 3 Q18 2, 16 6" fill="#3d9438" stroke="#2E7D32"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L8 16 Q3 17, 5 13 Q7 9, 12 11" fill="#4aad44" stroke="#2E7D32"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L24 16 Q29 17, 27 13 Q25 9, 20 11" fill="#3e9a38" stroke="#2E7D32"
+                            stroke-width="0.8" />
+                        <circle cx="12" cy="6" r="1" fill="#6BD065" opacity="0.45" />
+                        <circle cx="22" cy="6" r="1" fill="#6BD065" opacity="0.35" />
+                    </svg>
+                </div>
+                <div class="food-item coriander" id="coriander-2" data-type="bad" style="top:68%;left:70%;">
+                    <svg viewBox="0 0 32 30" width="26" height="24">
+                        <path d="M16 28 L16 14" stroke="#2E7D32" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M16 14 L10 8 Q6 4, 10 3 Q14 2, 16 6" fill="#3d9438" stroke="#256B22"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L22 8 Q26 4, 22 3 Q18 2, 16 6" fill="#45a340" stroke="#256B22"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L8 16 Q3 17, 5 13 Q7 9, 12 11" fill="#3e9a38" stroke="#256B22"
+                            stroke-width="0.8" />
+                        <path d="M16 14 L24 16 Q29 17, 27 13 Q25 9, 20 11" fill="#4aad44" stroke="#256B22"
+                            stroke-width="0.8" />
+                        <circle cx="11" cy="6" r="1" fill="#6BD065" opacity="0.4" />
+                        <circle cx="23" cy="6" r="1" fill="#6BD065" opacity="0.3" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 5a: WIN ==================== -->
+    <div id="screen-win" class="screen">
+        <div class="result-container win-container">
+            <div class="result-image-frame">
+                <img id="win-image" src="assets/images/win.jpg" alt="Win" class="result-image-centered">
+            </div>
+            <div class="result-text-overlay">
+                <p class="result-text win-text">✨ The cutie is satisfied ✨</p>
+                <button id="btn-replay-win" class="retro-btn replay-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 5b: LOSE ==================== -->
+    <div id="screen-lose" class="screen">
+        <div id="big-L" class="big-l">L</div>
+        <div class="result-container lose-container">
+            <div class="result-image-frame">
+                <img id="lose-image" src="assets/images/lose.jpg" alt="Lose" class="result-image-centered dulled">
+            </div>
+            <div class="result-text-overlay">
+                <p class="result-text lose-text">Alas, guess she too badd for you</p>
+                <button id="btn-replay-lose" class="retro-btn replay-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio is handled via Web Audio API in game.js -->
+
+    <script src="game.js"></script>
+</body>
+
+</html>
